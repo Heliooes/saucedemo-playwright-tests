@@ -1,6 +1,7 @@
 import { test, expect } from '@playwright/test';
 import { LoginPage } from '../pages/LoginPage';
 import { InventoryPage } from '../pages/InventoryPage';
+import { CartPage } from '../pages/CartPage';
 
 test.describe('Inventory', () => {
   test.beforeEach(async ({ page }) => {
@@ -31,5 +32,16 @@ test.describe('Inventory', () => {
     const inventoryPage = new InventoryPage(page);
     await inventoryPage.addToCartByIndex(1);
     await expect(inventoryPage.shoppingCartBadge).toHaveText('1');
+  });
+
+  test('Товар добавляется в корзину и отображается на странице корзины', async ({ page }) => {
+    const inventoryPage = new InventoryPage(page);
+    const cartPage = new CartPage(page);
+
+    await inventoryPage.addToCartByIndex(0);
+    await cartPage.openFromInventory(inventoryPage.cartLinkButton);
+
+    await expect(cartPage.title).toHaveText('Your Cart');
+    await expect(cartPage.cartItems).toHaveCount(1);
   });
 });
